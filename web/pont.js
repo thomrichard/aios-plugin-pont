@@ -35,7 +35,7 @@
     get(k, d) { try { const v = localStorage.getItem('pont:' + k); return v === null ? d : JSON.parse(v); } catch (_) { return d; } },
     set(k, v) { try { localStorage.setItem('pont:' + k, JSON.stringify(v)); } catch (_) { } },
   };
-  const opt = { son: store.get('son', true), mouvement: store.get('mouvement', !matchMedia('(prefers-reduced-motion: reduce)').matches) };
+  const opt = { son: store.get('son', false), mouvement: store.get('mouvement', !matchMedia('(prefers-reduced-motion: reduce)').matches) };
   const wait = (ms) => new Promise((r) => setTimeout(r, opt.mouvement ? ms : 0));
 
   /* ---------- Les murs et les écrans ---------- */
