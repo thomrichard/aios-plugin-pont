@@ -336,12 +336,15 @@
     const mesh = new T.Mesh(new T.PlaneGeometry(6.6, 6.6 * 112 / 1024), new T.MeshBasicMaterial({ map: texture(cv), transparent: true, depthWrite: false, toneMapped: false }));
     const a = s * PAS; mesh.position.set(Math.sin(a) * R, 3.55, -Math.cos(a) * R); mesh.lookAt(0, 3.55, 0);
     mesh.userData.dessin = () => {
-      const c = cv.getContext('2d'); c.clearRect(0, 0, 1024, 112); c.textBaseline = 'middle'; c.textAlign = 'center';
-      c.letterSpacing = '10px'; c.font = `700 56px ${UI}`; c.fillStyle = PAL.blanc;
-      const txt = S.nom.toUpperCase(); const w = c.measureText(txt).width;
-      c.fillText(txt, 512, 50);
-      c.letterSpacing = '3px'; c.font = `24px ${MONO}`; c.fillStyle = COUL.a; c.textAlign = 'right'; c.fillText(`0${s + 1}`, 512 - w / 2 - 24, 52);
-      c.textAlign = 'left'; c.fillStyle = COUL.c2; c.font = `20px ${MONO}`; c.fillText(S.sous.toUpperCase(), 512 + w / 2 + 18, 54);
+      /* le numéro, le nom et la phrase : une seule ligne, centrée d'un bloc, resserrée si elle dépasse la toile */
+      const c = cv.getContext('2d'); c.clearRect(0, 0, 1024, 112); c.textBaseline = 'middle'; c.textAlign = 'left';
+      const bouts = [[`0${s + 1}`, `24px ${MONO}`, '3px', COUL.a, 52, 24], [S.nom.toUpperCase(), `700 56px ${UI}`, '10px', PAL.blanc, 50, 18], [S.sous.toUpperCase(), `20px ${MONO}`, '3px', COUL.c2, 54, 0]];
+      const mettre = (b) => { c.font = b[1]; c.letterSpacing = b[2]; c.fillStyle = b[3]; };
+      const larg = bouts.map((b) => { mettre(b); return c.measureText(b[0]).width + b[5]; });
+      const total = larg.reduce((x, y) => x + y, 0), k = Math.min(1, 1000 / total);
+      c.save(); c.translate(512 - total * k / 2, 52 * (1 - k)); c.scale(k, k);
+      let x = 0; bouts.forEach((b, n) => { mettre(b); c.fillText(b[0], x, b[4]); x += larg[n]; });
+      c.restore();
       mesh.material.map.needsUpdate = true;
     };
     pont.add(mesh); return mesh;
@@ -424,18 +427,14 @@
     else { st = 'PONT · ' + SECTEURS[etat.secteur].nom.toUpperCase(); fil += ' › ' + SECTEURS[etat.secteur].nom.toUpperCase(); }
     $('statut').textContent = st; $('fil').textContent = fil;
   }
-  let titreMinuteur = 0;
-  function flashSecteur(s) {
-    const el = $('titre-secteur');
-    el.querySelector('span').textContent = `0${s + 1}`; el.querySelector('b').textContent = SECTEURS[s].nom.toUpperCase(); el.querySelector('i').textContent = SECTEURS[s].sous.toUpperCase();
-    el.classList.add('on'); clearTimeout(titreMinuteur); titreMinuteur = setTimeout(() => el.classList.remove('on'), 1300);
-  }
+  /* Le mur porte déjà son enseigne : ce titre-ci ne se voit pas, il dit le mur aux lecteurs d'écran */
+  function annoncerSecteur(s) { $('titre-secteur').textContent = `${SECTEURS[s].nom} : ${SECTEURS[s].sous}`; }
   async function tourner(s, absolu = true) {
     if (etat.occupe) return;
     if (etat.page) await replier();
     const cible = absolu ? proche(((s % N) + N) % N * PAS) : (Math.round(cam.yaw / PAS) + s) * PAS;
     sons.tourne(); etat.boost = 1;
-    flashSecteur(secteurDe(cible));
+    annoncerSecteur(secteurDe(cible));
     await tweenCam({ yaw: cible, pitch: 0, x: 0, y: 0, z: 0 }, 560);
   }
 
@@ -646,7 +645,7 @@
     lireSouris(ev);
     const g = glisse; glisse = null; document.body.classList.remove('glisse');
     if (!g) return;
-    if (g.bouge) { if (!etat.page) { const s = secteurDe(cam.yaw); if (s !== etat.secteur) flashSecteur(s); tweenCam(poseSecteur(s), 380); } return; }
+    if (g.bouge) { if (!etat.page) { const s = secteurDe(cam.yaw); if (s !== etat.secteur) annoncerSecteur(s); tweenCam(poseSecteur(s), 380); } return; }
     const e = viser(); if (!e) return;
     sons.clic(); deplier(e);
   });
@@ -749,7 +748,7 @@
         pre.innerHTML = lignes.slice(0, i + 1).join('\n'); await wait(i === lignes.length - 1 ? 420 : 170);
       }
       boot.classList.add('fini'); setTimeout(() => boot.remove(), 600);
-      sons.deplie(); etat.boost = 1; flashSecteur(0);
+      sons.deplie(); etat.boost = 1; annoncerSecteur(0);
       const ordre = [...ECRANS].sort((a, b) => Math.abs(wrap(a.angle)) - Math.abs(wrap(b.angle)));
       await tween(1300, (k) => ordre.forEach((e, i) => (e.app = easeOut(clamp(k * 2.2 - i * 0.07)))), (k) => k);
     }

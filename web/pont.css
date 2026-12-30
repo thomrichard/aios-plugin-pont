@@ -44,11 +44,7 @@ body.page-ouverte #hud { background: var(--fond); }
 body.jarvis-ouvert #onde-btn { opacity: 0; transition: opacity .15s; }
 
 /* ---------- Le nom du mur, quand on tourne ---------- */
-#titre-secteur { position: fixed; left: 50%; top: 84px; transform: translateX(-50%); text-align: center; z-index: 20; pointer-events: none; opacity: 0; transition: opacity .25s; }
-#titre-secteur.on { opacity: 1; }
-#titre-secteur span { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .3em; color: var(--a); }
-#titre-secteur b { display: block; font-size: 32px; font-weight: 700; letter-spacing: .26em; color: var(--c3); text-shadow: 0 0 18px rgba(var(--c-rgb), .5); }
-#titre-secteur i { font-style: normal; font-family: var(--mono); font-size: 12px; letter-spacing: .14em; color: var(--c2); }
+#titre-secteur { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- La boussole, en bas ---------- */
 #boussole { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 25; display: grid; justify-items: center; gap: 6px; transition: opacity .25s, transform .3s var(--vite); }
