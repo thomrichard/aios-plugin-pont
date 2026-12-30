@@ -64,6 +64,19 @@ body.page-ouverte #boussole, body.jarvis-ouvert #boussole { opacity: 0; transfor
 #options a:hover { border-color: var(--c); color: var(--blanc); }
 body.page-ouverte #aide, body.page-ouverte #options, body.jarvis-ouvert #aide, body.jarvis-ouvert #options { opacity: 0; pointer-events: none; }
 
+/* fenêtre étroite : les murs prennent toute la largeur, les options passent au-dessus, le rappel des touches s'efface */
+@media (max-width: 1320px) {
+  #aide { display: none; }
+  #options { bottom: 104px; right: 14px; }
+}
+@media (max-width: 1100px) {
+  #boussole { width: calc(100vw - 20px); }
+  #regle { width: min(560px, 100%); }
+  .secteurs { max-width: 100%; flex-wrap: wrap; justify-content: center; }
+  .secteurs button { padding: 7px 9px 6px; font-size: 13px; letter-spacing: .06em; }
+  .secteurs button kbd { display: none; }
+}
+
 /* ---------- L'étiquette sous la souris ---------- */
 #viseur { position: fixed; z-index: 26; pointer-events: none; padding: 9px 13px; background: rgba(var(--sombre-rgb), .96); border: 1px solid var(--a); border-left-width: 3px; max-width: 340px; }
 #viseur b { display: block; font-size: 17px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--blanc); }
