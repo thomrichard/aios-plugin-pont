@@ -39,8 +39,9 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, opt.mouvement ? ms : 0));
 
   /* ---------- Les murs et les écrans ---------- */
-  /* Un écran par onglet du menu SM4RT, rangé sur son mur. Un onglet que le pont ne connaît pas encore va sur le mur qui a
-     le moins d'écrans ; un onglet retiré du menu disparaît du pont. */
+  /* Un écran par onglet du menu SM4RT, rangé sur son mur. La page d'un plugin que le pont ne connaît pas va sur le mur
+     Plugins ; un nouvel onglet du socle, sur Système. Un écran ne change donc jamais de mur quand on branche autre chose.
+     Un onglet retiré du menu disparaît du pont, et un mur vide aussi. */
   const MENU = (window.SM4RT_MENU && window.SM4RT_MENU.length) ? window.SM4RT_MENU : [
     { id: 'bureau', nom: 'Bureau', adresse: '/bureau/' }, { id: 'accueil', nom: 'Second cerveau', adresse: '/index.html' }, { id: 'projets', nom: 'Projets', adresse: '/projets/' },
     { id: 'skills', nom: 'Skills', adresse: '/competences/' }, { id: 'connecteurs', nom: 'Connecteurs', adresse: '/connecteurs/' },
@@ -51,14 +52,16 @@
     { nom: "Aujourd'hui", sous: "Ce qui t'attend", court: 'AUJ', ids: ['bureau', 'outbox', 'projets'] },
     { nom: 'Savoir', sous: 'Ton second cerveau', court: 'SAV', ids: ['accueil', 'fichiers'] },
     { nom: 'Système', sous: "Ce qui fait tourner l'AIOS", court: 'SYS', ids: ['routines', 'skills', 'connecteurs', 'reglages'] },
+    { nom: 'Plugins', sous: 'Ce que tu as branché', court: 'PLU', ids: [] },
   ];
   /* Dans le pont, l'Accueil est le second cerveau : sa page seule, /orbite/ (Galaxie, Bulles, Disque). Pas / : il peut
      ouvrir le pont lui-même ; ni /index.html : sa page y est dans un second cadre, que le pont ne peut pas habiller */
   const NOMS = { accueil: 'Second cerveau' };
   const adresseDe = (m) => m.adresse === '/' || m.adresse === '/index.html' ? '/orbite/' : m.adresse;
   const SECTEURS = MURS_BASE.map((m) => ({ ...m, ecrans: [] }));
+  const [, , SYSTEME, PLUGINS] = SECTEURS;
   for (const m of MENU) {
-    const mur = SECTEURS.find((s) => s.ids.includes(m.id)) || SECTEURS.slice().sort((a, b) => a.ecrans.length - b.ecrans.length)[0];
+    const mur = SECTEURS.find((s) => s.ids.includes(m.id)) || (String(m.adresse).startsWith('/plugins/') ? PLUGINS : SYSTEME);
     mur.ecrans.push({ id: m.id, nom: NOMS[m.id] || m.nom, url: adresseDe(m) });
   }
   for (const s of SECTEURS) s.ecrans.sort((a, b) => (s.ids.indexOf(a.id) + 1 || 99) - (s.ids.indexOf(b.id) + 1 || 99));
@@ -350,7 +353,8 @@
     pont.add(mesh); return mesh;
   });
 
-  /* Les écrans : 1 ou 2 sur un rang ; 3 ou 4 sur deux rangs ; 5 ou 6 en trois colonnes, un peu plus petits */
+  /* Les écrans : 1 ou 2 sur un rang ; 3 ou 4 sur deux rangs ; 5 ou 6 en trois colonnes, un peu plus petits ;
+     au-delà, plus de colonnes et des écrans réduits d'autant, pour que le mur tienne toujours dans la vue */
   const contour = (() => {
     const c = 0.16, w = EW / 2, h = EH / 2;
     return [[-w + c, h], [w, h], [w, -h + c], [w - c, -h], [-w, -h], [-w, h - c], [-w + c, h]].map(([x, y]) => new T.Vector3(x, y, 0.012));
@@ -358,7 +362,8 @@
   function placer(e, k, n) {
     if (n <= 2) { e.taille = 1; e.col = n === 1 ? 0 : k ? 1 : -1; e.y = 0.05; }
     else if (n <= 4) { e.taille = 1; e.y = k < 2 ? 1.62 : -1.5; e.col = n === 3 && k === 2 ? 0 : k % 2 ? 1 : -1; }
-    else { e.taille = 0.85; const haut = Math.ceil(n / 2), r = k < haut ? 0 : 1, i = r ? k - haut : k, m = r ? n - haut : haut;
+    else { const haut = Math.ceil(n / 2), r = k < haut ? 0 : 1, i = r ? k - haut : k, m = r ? n - haut : haut;
+      e.taille = 0.85 * 3 / haut;
       e.y = r ? -1.5 : 1.62; e.col = (i - (m - 1) / 2) * 2; }
     e.angle = e.s * PAS + e.col * COL_ECART * (n > 4 ? e.taille : 1);
   }
