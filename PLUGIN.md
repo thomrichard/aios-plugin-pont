@@ -8,8 +8,8 @@ Pour qui veut piloter son AIOS depuis un cockpit plutôt que depuis un menu. San
 
 ## Ce qu'il fait
 
-- **Les murs.** Trois murs d'écrans autour de toi : Aujourd'hui (Bureau, Outbox, Projets), Savoir (le second cerveau, Fichiers) et Système (Routines, Skills, Connecteurs, Réglages). On tourne avec les flèches, les chiffres 1 à 3, la boussole en bas, ou en glissant.
-- **Un écran par onglet du menu SM4RT.** Le pont lit la liste du menu (`plugins/interface/assets/menu.js`) : quand le menu du socle change, le pont suit. Un onglet qu'il ne connaît pas encore se range sur le mur qui a le moins d'écrans.
+- **Les murs.** Trois murs d'écrans autour de toi : Aujourd'hui (Bureau, Outbox, Projets), Savoir (le second cerveau, Fichiers) et Système (Routines, Skills, Connecteurs, Réglages). Un quatrième, Plugins, apparaît dès qu'un plugin ajoute sa page au menu, avec un écran par plugin ; Projets reste sur Aujourd'hui. On tourne avec les flèches, les chiffres 1 à 4, la boussole en bas, ou en glissant.
+- **Un écran par onglet du menu SM4RT.** Le pont lit la liste du menu (`plugins/interface/assets/menu.js`) : quand le menu du socle change, le pont suit. La page d'un plugin se range sur le mur Plugins, un nouvel onglet du socle sur Système : brancher un plugin ne déplace jamais les écrans d'un mur à l'autre.
 - **Les chiffres du moment.** Chaque écran montre ce qui compte dans son onglet (ce qui attend ta validation, tes projets et leur statut, les passages des routines…), lu en direct dans l'interface (`/local/…`), et relu à chaque retour sur le pont.
 - **Le son, si tu veux.** Coupé par défaut ; le bouton « Son », en bas, l'allume, et ce navigateur retient ton choix.
 - **La vraie page au clic.** L'écran se déplie en page SM4RT, dans le cadre du pont, son menu masqué, avec les couleurs choisies dans Réglages > Affichage. Échap la replie à sa place.
